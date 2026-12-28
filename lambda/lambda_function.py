@@ -26,7 +26,7 @@ logger.setLevel(logging.INFO)
 GEMINI_API_URL_TEMPLATE = (
     "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 )
-DEFAULT_GEMINI_MODEL = "gemini-helium"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_TIMEOUT_SECONDS = 6.5  # Alexa corta la solicitud alrededor de los 8 segundos.
 MAX_HISTORY_TURNS = 6  # Últimos 6 turnos (12 mensajes: usuario + modelo).
 MAX_SPEECH_CHARS = 700
