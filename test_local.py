@@ -19,10 +19,13 @@ if hasattr(sys.stdout, "reconfigure"):
 
 ROOT_DIR = Path(__file__).resolve().parent
 LAMBDA_DIR = ROOT_DIR / "lambda"
+API_DIR = ROOT_DIR / "api"
 # Nota: "lambda" es palabra reservada en Python, por eso se agrega al sys.path.
 sys.path.insert(0, str(LAMBDA_DIR))
+sys.path.insert(0, str(API_DIR))
 
 import lambda_function  # noqa: E402
+import alexa as vercel_alexa  # noqa: E402
 
 
 def build_base_event(
@@ -409,6 +412,55 @@ def run_live_test() -> None:
         print(f"   Turno {idx} ({elapsed:.2f}s) [{query}] -> {ssml}")
 
 
+def test_vercel_handler() -> None:
+    print("6. Probando endpoint HTTPS de Vercel (api/alexa.py, vercel.json, requirements.txt)...")
+    assert (ROOT_DIR / "requirements.txt").exists(), "Falta requirements.txt en la raíz para Vercel."
+    vercel_cfg = json.loads((ROOT_DIR / "vercel.json").read_text(encoding="utf-8"))
+    func_cfg = vercel_cfg["functions"]["api/alexa.py"]
+    assert func_cfg["maxDuration"] == 10
+    assert func_cfg["includeFiles"] == "lambda/**"
+
+    # LaunchRequest vía process_alexa_http_post.
+    launch_bytes = json.dumps(make_launch_request()).encode("utf-8")
+    status, payload = vercel_alexa.process_alexa_http_post(launch_bytes)
+    assert status == 200, f"Esperado 200 en LaunchRequest, got {status}: {payload}"
+    assert_valid_ssml_tags(get_ssml(payload))
+
+    # ChatIntent en modo mock vía process_alexa_http_post.
+    env_patch = {"GOOGLE_API_KEY": "fake-test-api-key-123456", "GEMINI_MODEL": "gemini-2.5-flash"}
+    chat_bytes = json.dumps(make_chat_intent_request("qué es el sol", session_attributes={})).encode("utf-8")
+    with patch.dict(os.environ, env_patch, clear=False), patch.object(
+        lambda_function.requests,
+        "post",
+        return_value=mock_gemini_response("El Sol es **nuestra estrella** ☀️."),
+    ):
+        status, payload = vercel_alexa.process_alexa_http_post(chat_bytes)
+        assert status == 200, f"Esperado 200 en ChatIntent, got {status}: {payload}"
+        ssml = get_ssml(payload)
+        assert_valid_ssml_tags(ssml)
+        assert "**" not in ssml and "☀️" not in ssml
+        assert "nuestra estrella" in ssml
+
+    # JSON inválido -> 400.
+    status, _ = vercel_alexa.process_alexa_http_post(b"{no valido")
+    assert status == 400, f"Esperado 400 para JSON inválido, got {status}"
+
+    # Cuerpo vacío -> 400.
+    status, _ = vercel_alexa.process_alexa_http_post(b"")
+    assert status == 400, f"Esperado 400 para cuerpo vacío, got {status}"
+
+    # Validación opcional de ALEXA_SKILL_ID.
+    with patch.dict(os.environ, {"ALEXA_SKILL_ID": "amzn1.ask.skill.otra-skill"}, clear=False):
+        status, _ = vercel_alexa.process_alexa_http_post(launch_bytes)
+        assert status == 403, f"Esperado 403 para ALEXA_SKILL_ID distinto, got {status}"
+
+    with patch.dict(os.environ, {"ALEXA_SKILL_ID": "amzn1.ask.skill.local-test-0001"}, clear=False):
+        status, _ = vercel_alexa.process_alexa_http_post(launch_bytes)
+        assert status == 200, f"Esperado 200 para ALEXA_SKILL_ID coincidente, got {status}"
+
+    print("   OK: api/alexa.py, vercel.json y validaciones HTTP correctas.")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Prueba local de la Alexa Skill con Google Gemini (es-MX)."
@@ -439,6 +491,7 @@ def main() -> int:
     else:
         test_chat_intent_mock()
         test_fallback_and_errors_mock()
+        test_vercel_handler()
 
     print("\nTODAS LAS PRUEBAS PASARON CORRECTAMENTE.")
     return 0
