@@ -1,0 +1,18 @@
+# Secretos y variables de entorno (NO subir a GitHub)
+lambda/.env
+.env
+.env.*
+!.env.example
+!lambda/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

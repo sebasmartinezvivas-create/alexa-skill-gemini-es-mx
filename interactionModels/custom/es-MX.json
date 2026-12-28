@@ -1,0 +1,80 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "mi asistente",
+      "modelConfiguration": {
+        "fallbackIntentSensitivity": {
+          "level": "LOW"
+        }
+      },
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "ChatIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "dime {query}",
+            "pregúntale {query}",
+            "pregunta {query}",
+            "busca {query}",
+            "explica {query}",
+            "explícame {query}",
+            "qué es {query}",
+            "qué significa {query}",
+            "qué opinas de {query}",
+            "cómo {query}",
+            "por qué {query}",
+            "quién es {query}",
+            "quién fue {query}",
+            "cuál es {query}",
+            "cuándo {query}",
+            "dónde {query}",
+            "cuánto {query}",
+            "cuántos {query}",
+            "cuéntame {query}",
+            "habla de {query}",
+            "habla sobre {query}",
+            "ayúdame con {query}",
+            "quiero saber {query}",
+            "necesito saber {query}",
+            "sabes {query}",
+            "puedes {query}",
+            "dame {query}",
+            "hazme {query}",
+            "resume {query}",
+            "traduce {query}",
+            "calcula {query}",
+            "recomiéndame {query}",
+            "oye {query}",
+            "investiga {query}"
+          ]
+        }
+      ],
+      "types": []
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "manifest": {
+    "manifestVersion": "1.0",
+    "apis": {
+      "custom": {
+        "interfaces": []
+      }
+    },
+    "publishingInformation": {
+      "category": "KNOWLEDGE_AND_TRIVIA",
+      "isAvailableWorldwide": true,
+      "testingInstructions": "Di 'Alexa, abre mi asistente' y haz cualquier pregunta en español.",
+      "locales": {
+        "es-MX": {
+          "name": "Asistente Gemini",
+          "summary": "Asistente conversacional con Google Gemini en español de México.",
+          "description": "Conecta tu Amazon Echo con la API de Google Gemini para mantener conversaciones naturales de varios turnos en español de México con respuestas breves pensadas para voz.",
+          "examplePhrases": [
+            "Alexa, abre mi asistente",
+            "Alexa, pídele a mi asistente que me explique qué es la fotosíntesis",
+            "Alexa, dile a mi asistente dime una receta rápida"
+          ],
+          "keywords": [
+            "gemini",
+            "asistente",
+            "inteligencia artificial",
+            "preguntas",
+            "conversación"
+          ]
+        }
+      }
+    },
+    "permissions": [],
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false
+    }
+  }
+}
