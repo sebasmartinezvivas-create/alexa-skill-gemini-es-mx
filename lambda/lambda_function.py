@@ -26,7 +26,7 @@ logger.setLevel(logging.INFO)
 GEMINI_API_URL_TEMPLATE = (
     "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 )
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-helium"
 GEMINI_TIMEOUT_SECONDS = 6.5  # Alexa corta la solicitud alrededor de los 8 segundos.
 MAX_HISTORY_TURNS = 6  # Últimos 6 turnos (12 mensajes: usuario + modelo).
 MAX_SPEECH_CHARS = 700
@@ -200,13 +200,27 @@ def query_gemini(
     contents = _normalize_history(chat_history)
     contents.append({"role": "user", "parts": [{"text": user_query}]})
 
-    generation_config = {
-        "temperature": 0.7,
-        "maxOutputTokens": 250,
-    }  # type: Dict[str, Any]
-    if "2.5-flash" in model.lower():
-        # Desactiva razonamiento extendido para responder bien dentro del límite de 8s de Alexa.
-        generation_config["thinkingConfig"] = {"thinkingBudget": 0}
+    lowered_model = model.lower()
+    if (
+        "helium" in lowered_model
+        or "3.5-flash-lite" in lowered_model
+        or "3.1-flash-lite" in lowered_model
+    ):
+        # Usa pensamiento mínimo para responder rápido dentro del límite de 8s de Alexa.
+        generation_config = {
+            "thinkingConfig": {"thinkingLevel": "minimal"},
+        }  # type: Dict[str, Any]
+    elif "2.5-flash" in lowered_model:
+        # Compatibilidad con modelos legacy 2.5-flash.
+        generation_config = {
+            "temperature": 0.7,
+            "maxOutputTokens": 250,
+            "thinkingConfig": {"thinkingBudget": 0},
+        }
+    else:
+        generation_config = {
+            "maxOutputTokens": 1024,
+        }
 
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},

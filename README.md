@@ -1,6 +1,6 @@
 # Alexa Skill con Google Gemini (es-MX)
 
-Proyecto completo de **Alexa Skill en Python** para español de México (`es-MX`) que conecta cualquier Amazon Echo con la API REST de **Google Gemini** (`gemini-2.5-flash`), inspirado en la arquitectura de [WandLZhang/alexa-skill-gemini](https://github.com/WandLZhang/alexa-skill-gemini).
+Proyecto completo de **Alexa Skill en Python** para español de México (`es-MX`) que conecta cualquier Amazon Echo con la API REST de **Google Gemini** (`gemini-helium`, que sustituye al obsoleto `gemini-2.5-flash`), inspirado en la arquitectura de [WandLZhang/alexa-skill-gemini](https://github.com/WandLZhang/alexa-skill-gemini).
 
 > **Actualización diciembre 2026:** Desde el **8 de diciembre de 2026**, Amazon deshabilitó la creación de nuevas skills **Alexa-hosted**. Ahora todas las skills nuevas usan **Provision your own**. Este repositorio mantiene `lambda/lambda_function.py` compatible con AWS Lambda y además incluye un **endpoint HTTPS serverless gratuito para Vercel** (`api/alexa.py`) que no requiere tarjeta bancaria ni AWS.
 
@@ -60,7 +60,7 @@ git push -u origin main
 2. Busca tu repositorio `alexa-skill-gemini-es-mx` y haz clic en **Import**.
 3. En **Environment Variables**, agrega:
    - `GOOGLE_API_KEY` = tu API key de Google AI Studio
-   - `GEMINI_MODEL` = `gemini-2.5-flash`
+   - `GEMINI_MODEL` = `gemini-helium`
    - *(Opcional, recomendado para mayor seguridad)* `ALEXA_SKILL_ID` = el Skill ID (`amzn1.ask.skill....`) una vez creada la skill en Amazon.
 4. Haz clic en **Deploy** y espera a que termine.
 5. Verifica que la URL de producción responda:
@@ -130,7 +130,7 @@ python test_local.py --live
 
 - **Por qué no hay `"{query}"` aislado en `es-MX.json`**: Alexa no permite usar el slot `AMAZON.SearchQuery` sin una frase portadora (*carrier phrase*) como `dime {query}` o `explícame {query}`; si se deja solo, *Build Skill* falla con error de validación.
 - **Sensibilidad de `AMAZON.FallbackIntent`**: Se configuró en `LOW` para reducir falsos positivos y mejorar la captura de preguntas en `ChatIntent`. Cuando Alexa invoca `FallbackIntent` en un Echo real normalmente no entrega la transcripción cruda; por eso la skill pide reformular con una frase portadora, aunque si algún payload sí incluye texto lo reenvía automáticamente a Gemini.
-- **Límite de tiempo de Alexa (8 segundos)**: `lambda_function.py` llama directo al endpoint REST `v1beta/models/{model}:generateContent` con `timeout=6.5` y, cuando el modelo es `gemini-2.5-flash`, agrega `thinkingConfig: {"thinkingBudget": 0}` para minimizar la latencia.
+- **Límite de tiempo de Alexa (8 segundos)**: `lambda_function.py` llama directo al endpoint REST `v1beta/models/{model}:generateContent` con `timeout=6.5` y, cuando el modelo es `gemini-helium` (o `gemini-3.5-flash-lite`), agrega `thinkingConfig: {"thinkingLevel": "minimal"}` para minimizar la latencia.
 - **Limpieza SSML y voz natural**: `clean_for_alexa_speech()` elimina Markdown, bloques de código, URLs y emojis, recorta en límite de oración si es muy larga y escapa `&`, `<` y `>`.
 - **Conversación multi-turno**: El historial se guarda en `session_attributes["chat_history"]` y se recorta automáticamente a los últimos **6 turnos** (12 mensajes).
 - **Seguridad opcional en Vercel**: Puedes definir la variable de entorno `ALEXA_SKILL_ID` en Vercel para rechazar con HTTP `403` cualquier POST que no provenga de tu skill.

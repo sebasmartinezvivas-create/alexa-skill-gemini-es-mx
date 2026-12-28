@@ -281,7 +281,7 @@ def test_chat_intent_mock() -> None:
 
     env_patch = {
         "GOOGLE_API_KEY": "fake-test-api-key-123456",
-        "GEMINI_MODEL": "gemini-2.5-flash",
+        "GEMINI_MODEL": "gemini-helium",
     }
     session_attrs = {}  # type: Dict[str, Any]
 
@@ -309,16 +309,16 @@ def test_chat_intent_mock() -> None:
     )
 
     first_call = captured_calls[0]
-    assert first_call["url"].endswith("/v1beta/models/gemini-2.5-flash:generateContent")
+    assert first_call["url"].endswith("/v1beta/models/gemini-helium:generateContent")
     assert first_call["headers"]["x-goog-api-key"] == "fake-test-api-key-123456"
     assert first_call["timeout"] == 6.5
     assert "systemInstruction" in first_call["json"]
-    assert first_call["json"]["generationConfig"]["thinkingConfig"]["thinkingBudget"] == 0
+    assert first_call["json"]["generationConfig"]["thinkingConfig"]["thinkingLevel"] == "minimal"
 
     # Verifica que el turno 8 envió exactamente los 6 turnos previos (12) + la pregunta actual (1) = 13.
     last_contents = captured_calls[-1]["json"]["contents"]
     assert len(last_contents) == 13, f"Esperados 13 mensajes en contents, got {len(last_contents)}"
-    print("   OK: endpoint, headers, timeout 6.5s, thinkingBudget=0 e historial de 6 turnos validados.")
+    print("   OK: endpoint, headers, timeout 6.5s, thinkingLevel=minimal e historial de 6 turnos validados.")
 
 
 def test_fallback_and_errors_mock() -> None:
@@ -330,7 +330,7 @@ def test_fallback_and_errors_mock() -> None:
     assert_valid_ssml_tags(get_ssml(fb_empty))
     assert fb_empty["response"]["shouldEndSession"] is False
 
-    env_patch = {"GOOGLE_API_KEY": "fake-test-api-key-123456", "GEMINI_MODEL": "gemini-2.5-flash"}
+    env_patch = {"GOOGLE_API_KEY": "fake-test-api-key-123456", "GEMINI_MODEL": "gemini-helium"}
     with patch.dict(os.environ, env_patch, clear=False), patch.object(
         lambda_function.requests,
         "post",
@@ -427,7 +427,7 @@ def test_vercel_handler() -> None:
     assert_valid_ssml_tags(get_ssml(payload))
 
     # ChatIntent en modo mock vía process_alexa_http_post.
-    env_patch = {"GOOGLE_API_KEY": "fake-test-api-key-123456", "GEMINI_MODEL": "gemini-2.5-flash"}
+    env_patch = {"GOOGLE_API_KEY": "fake-test-api-key-123456", "GEMINI_MODEL": "gemini-helium"}
     chat_bytes = json.dumps(make_chat_intent_request("qué es el sol", session_attributes={})).encode("utf-8")
     with patch.dict(os.environ, env_patch, clear=False), patch.object(
         lambda_function.requests,

@@ -38,6 +38,7 @@
           ],
           "samples": [
             "dime {query}",
+            "di me {query}",
             "pregúntale {query}",
             "pregunta {query}",
             "busca {query}",
@@ -56,6 +57,7 @@
             "cuánto {query}",
             "cuántos {query}",
             "cuéntame {query}",
+            "cuéntame sobre {query}",
             "habla de {query}",
             "habla sobre {query}",
             "ayúdame con {query}",
